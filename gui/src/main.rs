@@ -9,6 +9,7 @@ use std::sync::mpsc::{self, Receiver};
 use std::thread;
 use std::time::{Duration, Instant, SystemTime};
 
+mod file_manager;
 mod script_library;
 
 #[derive(Serialize, Deserialize, Clone, Default)]
@@ -588,13 +589,6 @@ fn run_step(mut cmd: Command, step_name: &str) -> Result<(), String> {
         return Err(format!("{step_name} exited with {status}"));
     }
     Ok(())
-}
-
-fn reveal_in_file_manager(path: &Path) {
-    #[cfg(target_os = "macos")]
-    {
-        let _ = Command::new("open").arg("-R").arg(path).spawn();
-    }
 }
 
 impl TermAnimApp {
@@ -1350,7 +1344,7 @@ impl eframe::App for TermAnimApp {
                         ui.add_space(8.0);
                         ui.horizontal(|ui| {
                             if ui.button("Show in Finder").clicked() {
-                                reveal_in_file_manager(&path);
+                                file_manager::reveal(&path);
                             }
                             if ui.button("Open in browser").clicked() {
                                 let url = format!("file://{}", path.display());
