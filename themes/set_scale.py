@@ -23,13 +23,11 @@ from pathlib import Path
 
 # The outer <svg>, whatever it wraps. `width`/`height` are only matched as
 # standalone attributes, so the `width` in `stroke-width` is left alone.
-ROOT_TAG_RE = re.compile(
-    r'<svg\b[^>]*\bviewBox="0 0 (?P<w>[\d.]+) (?P<h>[\d.]+)"[^>]*>', re.DOTALL
-)
+ROOT_TAG_RE = re.compile(r'<svg\b[^>]*\bviewBox="0 0 (?P<w>[\d.]+) (?P<h>[\d.]+)"[^>]*>', re.DOTALL)
 SIZE_ATTR_RE = re.compile(r'\s+(?<![-\w])(?:width|height)="[^"]*"')
 
 
-def scale_svg(svg_text, scale):
+def scale_svg(svg_text: str, scale: float) -> str:
     if scale <= 0:
         raise ValueError("scale must be positive")
     match = ROOT_TAG_RE.search(svg_text)
@@ -39,18 +37,21 @@ def scale_svg(svg_text, scale):
     height = float(match.group("h")) * scale
     head = re.sub(r"\s+", " ", SIZE_ATTR_RE.sub("", match.group(0))[:-1]).rstrip()
     new_tag = f'{head} width="{width:g}" height="{height:g}">'
-    return svg_text[: match.start()] + new_tag + svg_text[match.end():]
+    return svg_text[: match.start()] + new_tag + svg_text[match.end() :]
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="Rendered SVG from record.sh")
     parser.add_argument(
-        "--scale", type=float, default=1.0,
+        "--scale",
+        type=float,
+        default=1.0,
         help="Uniform size multiplier, e.g. 2.0 for twice as large (default: 1.0)",
     )
-    parser.add_argument("--out", type=Path, default=None,
-                        help="Output path (default: <input>-scaled.svg)")
+    parser.add_argument(
+        "--out", type=Path, default=None, help="Output path (default: <input>-scaled.svg)"
+    )
     args = parser.parse_args()
 
     out_path = args.out or args.input.with_name(args.input.stem + "-scaled.svg")

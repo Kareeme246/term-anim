@@ -1,0 +1,11 @@
+banner.py	18
+gui/src/main.rs	126
+gui/src/script_library.rs	47
+record.sh	21
+themes/add_background.py	7
+themes/build_themes.py	41
+themes/detect_terminal_theme.py	4
+themes/set_scale.py	3
+themes/set_terminal_opacity.py	6
+themes/set_window_title.py	7
+themes/strip_chrome.py	7

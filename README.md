@@ -73,13 +73,17 @@ uv run themes/set_scale.py banner-kanagawa_wave.svg --scale 2.0 [--out PATH]
 If combining them, remove the chrome first, then apply `set_scale.py` last - it
 measures whatever the outermost element is, including a background frame.
 
+## Development
+
+`./scripts/verify.sh` is the one gate: guardrails, ruff lint and format, shellcheck, rustfmt, clippy and the GUI tests. CI runs it on every pull request.
+
 ## Known limitations
 
 - Recording and live-theme detection require a real controlling TTY. They cannot run from CI, a plain pipe, or a sandboxed agent shell.
-- Some terminal's dont support the color queries used for live-theme detection (e.g. Apple's Terminal.app).
+- Some terminals don't support the color queries used for live-theme detection (e.g. Apple's Terminal.app).
 - The cursor is a static inverted-color block, so we can't support an animated blink.
 
 
 
-Built on [termtosvg]()
-Themes from [iTerm2-Color-Schemes]().
+Built on [termtosvg](https://github.com/nbedos/termtosvg).
+Themes from [iTerm2-Color-Schemes](https://github.com/mbadolato/iTerm2-Color-Schemes).
