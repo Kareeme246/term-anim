@@ -57,9 +57,22 @@ TITLEBAR_HEIGHT = 28
 
 # Windows Terminal schema key -> ANSI color slot (0-15)
 ANSI_ORDER = [
-    "black", "red", "green", "yellow", "blue", "purple", "cyan", "white",
-    "brightBlack", "brightRed", "brightGreen", "brightYellow", "brightBlue",
-    "brightPurple", "brightCyan", "brightWhite",
+    "black",
+    "red",
+    "green",
+    "yellow",
+    "blue",
+    "purple",
+    "cyan",
+    "white",
+    "brightBlack",
+    "brightRed",
+    "brightGreen",
+    "brightYellow",
+    "brightBlue",
+    "brightPurple",
+    "brightCyan",
+    "brightWhite",
 ]
 
 
@@ -68,7 +81,9 @@ ANSI_ORDER = [
 # "gjm8_single_loop" built-in template: the generated animation already sets
 # animation-fill-mode:forwards, so overriding just the iteration count here
 # freezes on the last frame rather than snapping back to a blank one.
-FREEZE_CSS = "\n\n            #screen_view {\n                animation-iteration-count: 1;\n            }"
+FREEZE_CSS = (
+    "\n\n            #screen_view {\n                animation-iteration-count: 1;\n            }"
+)
 
 
 # Opacity applied to .chrome-muted (the title text + divider line) - low
@@ -77,7 +92,7 @@ FREEZE_CSS = "\n\n            #screen_view {\n                animation-iteratio
 CHROME_MUTED_OPACITY = 0.45
 
 
-def build_user_style(palette):
+def build_user_style(palette: dict[str, str]) -> str:
     lines = [
         f"            .foreground {{fill: {palette['foreground']}}}",
         # The terminal screen's own cell background is left transparent: the
@@ -87,7 +102,7 @@ def build_user_style(palette):
         # hide it (see _base_window_frame.svg). strip_chrome.py squares
         # #terminalui off for the chrome-free case, where it's the only
         # background left.
-        f"            .background {{fill: none}}",
+        "            .background {fill: none}",
         f"            #terminalui {{fill: {palette['background']}}}",
         # termtosvg's generated stylesheet sets
         # `text {{ dominant-baseline: text-before-edge }}` for the terminal
@@ -95,27 +110,27 @@ def build_user_style(palette):
         # attribute behave as the text's top rather than its baseline -
         # pushing the title low in the bar and clipping it against the
         # screen below. Restore the normal baseline for it.
-        f"            #chrome-title {{dominant-baseline: auto}}",
+        "            #chrome-title {dominant-baseline: auto}",
         # The divider line and title text: some themes' ANSI color8
         # ("bright black") is too saturated or too light/dark to read as
         # subtle chrome, so instead of picking a fixed color slot, this
         # dims the theme's own foreground color via opacity - always
         # legible against that theme's background, and always quiet.
-        f"            .chrome-muted {{fill: {palette['foreground']}; "
-        f"fill-opacity: {CHROME_MUTED_OPACITY}}}",
+        (
+            f"            .chrome-muted {{fill: {palette['foreground']}; "
+            f"fill-opacity: {CHROME_MUTED_OPACITY}}}"
+        ),
     ]
     for i, key in enumerate(ANSI_ORDER):
         lines.append(f"            .color{i} {{fill: {palette[key]}}}")
     return "\n".join(lines)
 
 
-def build_theme(slug, palette_name, freeze=False):
+def build_theme(slug: str, palette_name: str, *, freeze: bool) -> None:
     palette = json.loads((PALETTES_DIR / f"{palette_name}.json").read_text())
     svg = BASE_TEMPLATE.read_text()
 
-    svg = svg.replace(
-        'columns="82" rows="19"', f'columns="{COLUMNS}" rows="{ROWS}"'
-    )
+    svg = svg.replace('columns="82" rows="19"', f'columns="{COLUMNS}" rows="{ROWS}"')
 
     screen_w = COLUMNS * CELL_WIDTH
     screen_h = ROWS * CELL_HEIGHT
@@ -131,8 +146,8 @@ def build_theme(slug, palette_name, freeze=False):
     svg = re.sub(
         r'(<svg id="screen" width=")\d+(" height=")\d+('
         r'" x=")\d+(" y=")\d+(" viewBox="0 0 )\d+ \d+(")',
-        rf'\g<1>{screen_w}\g<2>{screen_h}\g<3>0\g<4>{TITLEBAR_HEIGHT}'
-        rf'\g<5>{screen_w} {screen_h}\g<6>',
+        rf"\g<1>{screen_w}\g<2>{screen_h}\g<3>0\g<4>{TITLEBAR_HEIGHT}"
+        rf"\g<5>{screen_w} {screen_h}\g<6>",
         svg,
         count=1,
     )
@@ -151,7 +166,7 @@ def build_theme(slug, palette_name, freeze=False):
         + old_style_block.group(1)
         + user_style
         + old_style_block.group(2)
-        + svg[old_style_block.end(2):]
+        + svg[old_style_block.end(2) :]
     )
 
     out_slug = f"{slug}_once" if freeze else slug
@@ -166,8 +181,7 @@ if __name__ == "__main__":
 
     if only:
         if not (PALETTES_DIR / f"{only}.json").exists():
-            raise SystemExit(
-                f"No palette found at {PALETTES_DIR / f'{only}.json'}")
+            raise SystemExit(f"No palette found at {PALETTES_DIR / f'{only}.json'}")
         build_theme(only, only, freeze=False)
         build_theme(only, only, freeze=True)
     else:

@@ -21,6 +21,8 @@ import sys
 import time
 from pathlib import Path
 
+Turn = dict[str, str]
+
 # Strips SGR codes when measuring how wide a line actually renders.
 ANSI_SGR = re.compile(r"\x1b\[[0-9;]*m")
 
@@ -37,14 +39,14 @@ POST_OUTPUT_PAUSE = 0.8  # pause after a turn's output, before next prompt
 OUTRO_HOLD = 5.0  # seconds to sit idle on the closing prompt, giving readers time
 
 
-def build_prompt(user_host):
+def build_prompt(user_host: str) -> str:
     """`user@host:~$ ` if user_host is set, else just `:~$ ` - see script.json's
     top-level `user_host` field (optional; set from the GUI's Turns header)."""
     prefix = f"{BOLD_GREEN}{user_host}{RESET}" if user_host else ""
     return f"{prefix}:{BLUE}~{RESET}$ "
 
 
-def type_out(text, speed):
+def type_out(text: str, speed: float) -> None:
     for ch in text:
         sys.stdout.write(ch)
         sys.stdout.flush()
@@ -53,7 +55,7 @@ def type_out(text, speed):
         time.sleep(random.uniform(*CHAR_DELAY) / speed)
 
 
-def play(turns, prompt, speed=1.0):
+def play(turns: list[Turn], prompt: str, speed: float = 1.0) -> None:
     for turn in turns:
         sys.stdout.write(prompt)
         sys.stdout.flush()
@@ -81,7 +83,7 @@ def play(turns, prompt, speed=1.0):
     time.sleep(OUTRO_HOLD)
 
 
-def load_script(path):
+def load_script(path: Path) -> tuple[str, list[Turn]]:
     data = json.loads(path.read_text())
     if isinstance(data, list):
         # Old script.json shape: a bare array of turns, no user_host field.
@@ -89,7 +91,7 @@ def load_script(path):
     return data.get("user_host", ""), data["turns"]
 
 
-def geometry(turns, user_host):
+def geometry(turns: list[Turn], user_host: str) -> str:
     """Terminal size needed to replay these turns on one screen as
     WIDTHxHEIGHT, for termtosvg's -g. Width is the longest visible line
     (so nothing wraps, floored at 92 for a banner-ish shape); height is
@@ -109,16 +111,28 @@ def geometry(turns, user_host):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Play a scripted fake-typed terminal session.")
     parser.add_argument(
-        "script", nargs="?", type=Path, default=Path(__file__).parent / "script.json",
+        "script",
+        nargs="?",
+        type=Path,
+        default=Path(__file__).parent / "script.json",
         help="Path to a script.json file (default: script.json next to this file)",
     )
     parser.add_argument(
-        "--speed", type=float, default=1.0,
-        help="Typing speed multiplier: 1.0 is default pace, 2.0 is twice as fast, 0.5 is twice as slow.",
+        "--speed",
+        type=float,
+        default=1.0,
+        help=(
+            "Typing speed multiplier: 1.0 is default pace, 2.0 is twice as fast, "
+            "0.5 is twice as slow."
+        ),
     )
     parser.add_argument(
-        "--geometry", action="store_true",
-        help="Print the terminal size (WIDTHxHEIGHT) this script needs and exit, instead of playing it.",
+        "--geometry",
+        action="store_true",
+        help=(
+            "Print the terminal size (WIDTHxHEIGHT) this script needs and exit, "
+            "instead of playing it."
+        ),
     )
     args = parser.parse_args()
     user_host, turns = load_script(args.script)

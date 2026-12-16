@@ -37,9 +37,7 @@ DIVIDER_RE = re.compile(r'\s*<rect id="chrome-divider"[^>]*/>')
 # screen - see build_themes.py. Chromeless mode keeps it, rounding and all,
 # as the frame's background; the screen is clipped to the same rounded
 # shape so the first line of text can't spill past the curves.
-TERMINALUI_ROUNDING_RE = re.compile(
-    r'<rect id="terminalui"[^>]*?\bry="(\d+)"'
-)
+TERMINALUI_ROUNDING_RE = re.compile(r'<rect id="terminalui"[^>]*?\bry="(\d+)"')
 SCREEN_TAG_RE = re.compile(
     r'<svg id="screen" width="(\d+)" height="(\d+)" x="\d+" y="\d+" '
     r'viewBox="0 0 \d+ \d+"'
@@ -48,7 +46,7 @@ OUTER_VIEWBOX_RE = re.compile(r'viewBox="0 0 (\d+) \d+" width="\d+"')
 CLIP_ID = "term-anim-rounded"
 
 
-def strip_chrome(svg_text):
+def strip_chrome(svg_text: str) -> str:
     screen_match = SCREEN_TAG_RE.search(svg_text)
     if not screen_match:
         raise RuntimeError('Could not find the <svg id="screen"> element')
@@ -60,7 +58,7 @@ def strip_chrome(svg_text):
 
     rounding = TERMINALUI_ROUNDING_RE.search(svg_text)
     if not rounding:
-        raise RuntimeError('Could not find #terminalui\'s corner rounding')
+        raise RuntimeError("Could not find #terminalui's corner rounding")
     radius = rounding.group(1)
     clip_path = (
         f'<clipPath id="{CLIP_ID}">'
@@ -80,16 +78,14 @@ def strip_chrome(svg_text):
     if not outer_match:
         raise RuntimeError("Could not find the outer <svg> viewBox/width")
     outer_w = outer_match.group(1)
-    svg_text = OUTER_VIEWBOX_RE.sub(
+    return OUTER_VIEWBOX_RE.sub(
         f'viewBox="0 0 {outer_w} {screen_h}" width="{outer_w}"',
         svg_text,
         count=1,
     )
 
-    return svg_text
 
-
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
     parser.add_argument("--out", type=Path, default=None)

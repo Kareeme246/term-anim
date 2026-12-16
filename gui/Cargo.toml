@@ -12,3 +12,9 @@ eframe = "0.36"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 webbrowser = "1"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "warn"
+dbg_macro = "deny"
+todo = "deny"

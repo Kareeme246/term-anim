@@ -34,7 +34,7 @@ from xml.sax.saxutils import escape
 TITLE_TAG_RE = re.compile(r'<text id="chrome-title"([^>]*?)(?:/>|>[^<]*</text>)')
 
 
-def set_title(svg_text, title):
+def set_title(svg_text: str, title: str) -> str:
     new_text, count = TITLE_TAG_RE.subn(
         lambda m: f'<text id="chrome-title"{m.group(1)}>{escape(title)}</text>',
         svg_text,
@@ -48,7 +48,7 @@ def set_title(svg_text, title):
     return new_text
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
     parser.add_argument("--title", required=True)

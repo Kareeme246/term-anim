@@ -40,9 +40,22 @@ TIMEOUT = 0.35
 
 # OSC code -> semantic name. 10/11/12 are fg/bg/cursor; 4;N is ANSI slot N.
 ANSI_ORDER = [
-    "black", "red", "green", "yellow", "blue", "purple", "cyan", "white",
-    "brightBlack", "brightRed", "brightGreen", "brightYellow", "brightBlue",
-    "brightPurple", "brightCyan", "brightWhite",
+    "black",
+    "red",
+    "green",
+    "yellow",
+    "blue",
+    "purple",
+    "cyan",
+    "white",
+    "brightBlack",
+    "brightRed",
+    "brightGreen",
+    "brightYellow",
+    "brightBlue",
+    "brightPurple",
+    "brightCyan",
+    "brightWhite",
 ]
 
 REPLY_RE = re.compile(
@@ -54,13 +67,13 @@ REPLY4_RE = re.compile(
 )
 
 
-def component_to_8bit(hexstr):
+def component_to_8bit(hexstr: str) -> int:
     value = int(hexstr, 16)
     maxval = 16 ** len(hexstr) - 1
     return round(value * 255 / maxval)
 
 
-def query(fd, message, index=None):
+def query(fd: int, message: bytes, index: int | None = None) -> str | None:
     os.write(fd, message)
     buf = b""
     pattern = REPLY4_RE if index is not None else REPLY_RE
@@ -74,18 +87,11 @@ def query(fd, message, index=None):
         buf += chunk
         match = pattern.search(buf)
         if match:
-            if index is not None:
-                r, g, b = match.group(2), match.group(3), match.group(4)
-            else:
-                r, g, b = match.group(2), match.group(3), match.group(4)
-            return "#{:02x}{:02x}{:02x}".format(
-                component_to_8bit(r.decode()),
-                component_to_8bit(g.decode()),
-                component_to_8bit(b.decode()),
-            )
+            channels = (match.group(2), match.group(3), match.group(4))
+            return "#" + "".join(f"{component_to_8bit(c.decode()):02x}" for c in channels)
 
 
-def main():
+def main() -> None:
     if not sys.stdin.isatty():
         sys.exit(
             "stdin is not a real terminal - run this directly in your "
@@ -107,7 +113,11 @@ def main():
     finally:
         termios.tcsetattr(fd, termios.TCSADRAIN, old_settings)
 
-    missing = [k for k, v in {"background": background, "foreground": foreground, **colors}.items() if v is None]
+    missing = [
+        k
+        for k, v in {"background": background, "foreground": foreground, **colors}.items()
+        if v is None
+    ]
     if background is None and foreground is None and not any(colors.values()):
         term_program = os.environ.get("TERM_PROGRAM", "unknown")
         sys.exit(

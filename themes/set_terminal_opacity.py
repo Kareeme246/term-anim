@@ -28,8 +28,8 @@ from pathlib import Path
 BACKGROUND_RULE_RE = re.compile(r"(\.background|#terminalui)\s*\{([^}]*)\}")
 
 
-def apply_opacity(svg_text, opacity):
-    def repl(match):
+def apply_opacity(svg_text: str, opacity: float) -> str:
+    def repl(match: re.Match[str]) -> str:
         selector = match.group(1)
         body = match.group(2).strip()
         if body and not body.endswith(";"):
@@ -39,17 +39,18 @@ def apply_opacity(svg_text, opacity):
     new_text, count = BACKGROUND_RULE_RE.subn(repl, svg_text)
     if count == 0:
         raise RuntimeError(
-            "Could not find a `.background { ... }` or `#terminalui { ... }` "
-            "rule to adjust"
+            "Could not find a `.background { ... }` or `#terminalui { ... }` rule to adjust"
         )
     return new_text
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
     parser.add_argument(
-        "--opacity", type=float, required=True,
+        "--opacity",
+        type=float,
+        required=True,
         help="0.0 (fully transparent) to 1.0 (fully opaque)",
     )
     parser.add_argument("--out", type=Path, default=None)
